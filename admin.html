@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>ADT | Admin</title>
+    <style>
+        :root { --bg: #0b1226; --panel: #121c38; --line: rgba(255,255,255,.12); --text: #e8ecf8; --muted: #9aa6c7; --accent: #6d7cff; }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+        [hidden] { display: none !important; }
+        .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px 60px; }
+        h1 { margin: 0 0 4px; font-size: 1.5rem; }
+        .muted { color: var(--muted); font-size: .9rem; }
+        .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+        #loginView { max-width: 380px; margin: 12vh auto 0; }
+        label { display: block; margin: 14px 0 6px; font-weight: 600; font-size: .9rem; }
+        input, select { width: 100%; padding: 11px 12px; border-radius: 8px; border: 1px solid var(--line); background: #0d1730; color: var(--text); font: inherit; }
+        input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        button { padding: 10px 16px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+        button.secondary { background: transparent; border: 1px solid var(--line); color: var(--text); }
+        button:disabled { opacity: .6; cursor: default; }
+        #loginForm button { width: 100%; margin-top: 18px; }
+        .msg { min-height: 1.3em; margin: 12px 0 0; font-size: .92rem; color: #f87171; }
+        .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+        .bar .right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+        .filters input { flex: 2 1 220px; }
+        .filters select { flex: 1 1 140px; }
+        .stats { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+        .stat { padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: .9rem; }
+        .stat b { margin-left: 6px; }
+        .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+        table { width: 100%; border-collapse: collapse; min-width: 760px; background: var(--panel); }
+        th, td { padding: 12px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); font-size: .92rem; }
+        th { color: var(--muted); font-weight: 600; font-size: .85rem; }
+        tr:last-child td { border-bottom: 0; }
+        td select { width: auto; padding: 6px 8px; }
+        details summary { cursor: pointer; color: var(--accent); }
+        details p { margin: 8px 0 0; white-space: pre-wrap; word-break: break-word; max-width: 360px; }
+        .empty { padding: 28px; text-align: center; color: var(--muted); }
+    </style>
+</head>
+<body>
+<div class="wrap">
+
+    <!-- LOGIN -->
+    <section id="loginView" class="card">
+        <h1>Admin login</h1>
+        <p class="muted">Sign in to view customer enquiries.</p>
+        <form id="loginForm">
+            <label for="email">Email</label>
+            <input type="email" id="email" autocomplete="username" required>
+            <label for="password">Password</label>
+            <input type="password" id="password" autocomplete="current-password" required>
+            <button type="submit" id="loginBtn">Log in</button>
+        </form>
+        <p class="msg" id="loginMsg" role="alert"></p>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="dashView" hidden>
+        <div class="bar">
+            <div>
+                <h1>Enquiries</h1>
+                <span class="muted" id="whoami"></span>
+            </div>
+            <div class="right">
+                <button class="secondary" id="refreshBtn" type="button">Refresh</button>
+                <button class="secondary" id="logoutBtn" type="button">Log out</button>
+            </div>
+        </div>
+
+        <div class="stats" id="stats"></div>
+
+        <div class="filters">
+            <input type="search" id="search" placeholder="Search name, email, message..." aria-label="Search enquiries">
+            <select id="filterStatus" aria-label="Filter by status">
+                <option value="">All statuses</option>
+                <option value="new">New</option>
+                <option value="read">Read</option>
+                <option value="done">Done</option>
+            </select>
+            <select id="filterService" aria-label="Filter by service">
+                <option value="">All services</option>
+            </select>
+        </div>
+
+        <p class="msg" id="dashMsg" role="alert"></p>
+
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th><th>Name</th><th>Contact</th><th>Service / Plan</th><th>Message</th><th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+            </table>
+            <div class="empty" id="empty" hidden>No enquiries to show.</div>
+        </div>
+    </section>
+
+</div>
+
+<script type="module">
+    import { auth } from "./firebase.js";
+    import {
+        signInWithEmailAndPassword, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+
+    // Change to your deployed HTTPS API URL when you go live
+    const API_URL = "http://localhost:3000";
+
+    const $ = (id) => document.getElementById(id);
+    let all = [];
+
+    // ---------- Login / logout ----------
+    $("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        $("loginMsg").textContent = "";
+        $("loginBtn").disabled = true;
+        try {
+            await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
+            $("password").value = "";
+        } catch (err) {
+            $("loginMsg").textContent = "Login failed. Check your email and password.";
+        } finally {
+            $("loginBtn").disabled = false;
+        }
+    });
+
+    $("logoutBtn").addEventListener("click", () => signOut(auth));
+    $("refreshBtn").addEventListener("click", () => load());
+
+    onAuthStateChanged(auth, (user) => {
+        $("loginView").hidden = !!user;
+        $("dashView").hidden = !user;
+        if (user) {
+            $("whoami").textContent = "Signed in as " + user.email;
+            load();
+        } else {
+            all = [];
+            $("rows").textContent = "";
+        }
+    });
+
+    // ---------- API ----------
+    async function api(path, options = {}) {
+        // true = force a fresh token, so a newly granted admin claim is picked up
+        const token = await auth.currentUser.getIdToken(true);
+        return fetch(API_URL + path, {
+            ...options,
+            headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, ...(options.headers || {}) },
+        });
+    }
+
+    async function load() {
+        $("dashMsg").textContent = "";
+        $("refreshBtn").disabled = true;
+        try {
+            const res = await api("/api/admin/contacts");
+            if (res.status === 403) {
+                $("dashMsg").textContent = "This account is not an admin. Run setAdmin.js for this user, then log in again.";
+                return;
+            }
+            if (!res.ok) {
+                $("dashMsg").textContent = "Could not load enquiries (error " + res.status + ").";
+                return;
+            }
+            const data = await res.json();
+            all = data.contacts || [];
+            buildServiceFilter();
+            render();
+        } catch (err) {
+            $("dashMsg").textContent = "Network error. Is the backend running?";
+        } finally {
+            $("refreshBtn").disabled = false;
+        }
+    }
+
+    // ---------- Rendering (textContent only: visitor text is never run as HTML) ----------
+    function buildServiceFilter() {
+        const sel = $("filterService");
+        const current = sel.value;
+        sel.textContent = "";
+        sel.appendChild(new Option("All services", ""));
+        [...new Set(all.map((c) => c.service).filter(Boolean))].sort()
+            .forEach((s) => sel.appendChild(new Option(s, s)));
+        sel.value = current;
+    }
+
+    function cell(text) {
+        const td = document.createElement("td");
+        td.textContent = text || "";
+        return td;
+    }
+
+    function render() {
+        const q = $("search").value.trim().toLowerCase();
+        const st = $("filterStatus").value;
+        const sv = $("filterService").value;
+
+        const list = all.filter((c) =>
+            (!st || c.status === st) &&
+            (!sv || c.service === sv) &&
+            (!q || [c.name, c.email, c.phone, c.message, c.service, c.plan].join(" ").toLowerCase().includes(q))
+        );
+
+        // Stats
+        const count = (s) => all.filter((c) => c.status === s).length;
+        $("stats").textContent = "";
+        [["Total", all.length], ["New", count("new")], ["Read", count("read")], ["Done", count("done")]].forEach(([label, n]) => {
+            const d = document.createElement("div");
+            d.className = "stat";
+            d.textContent = label;
+            const b = document.createElement("b");
+            b.textContent = n;
+            d.appendChild(b);
+            $("stats").appendChild(d);
+        });
+
+        const body = $("rows");
+        body.textContent = "";
+        $("empty").hidden = list.length > 0;
+
+        list.forEach((c) => {
+            const tr = document.createElement("tr");
+
+            tr.appendChild(cell(c.createdAt ? new Date(c.createdAt).toLocaleString("en-IN") : ""));
+            tr.appendChild(cell(c.name));
+
+            const contact = cell(c.email);
+            if (c.phone) { contact.appendChild(document.createElement("br")); contact.appendChild(document.createTextNode(c.phone)); }
+            tr.appendChild(contact);
+
+            tr.appendChild(cell([c.service, c.plan].filter(Boolean).join(" / ")));
+
+            const msgTd = document.createElement("td");
+            const det = document.createElement("details");
+            const sum = document.createElement("summary");
+            const text = c.message || "";
+            sum.textContent = text.length > 50 ? text.slice(0, 50) + "..." : text;
+            const full = document.createElement("p");
+            full.textContent = text;
+            det.append(sum, full);
+            msgTd.appendChild(det);
+            tr.appendChild(msgTd);
+
+            const stTd = document.createElement("td");
+            const sel = document.createElement("select");
+            sel.setAttribute("aria-label", "Status for " + (c.name || "enquiry"));
+            ["new", "read", "done"].forEach((s) => sel.appendChild(new Option(s[0].toUpperCase() + s.slice(1), s)));
+            sel.value = c.status || "new";
+            sel.addEventListener("change", async () => {
+                const previous = c.status;
+                sel.disabled = true;
+                try {
+                    const res = await api("/api/admin/contacts/" + encodeURIComponent(c.id), {
+                        method: "PATCH",
+                        body: JSON.stringify({ status: sel.value }),
+                    });
+                    if (!res.ok) throw new Error();
+                    c.status = sel.value;
+                    render();
+                } catch (e) {
+                    sel.value = previous;
+                    $("dashMsg").textContent = "Could not update status.";
+                } finally {
+                    sel.disabled = false;
+                }
+            });
+            stTd.appendChild(sel);
+            tr.appendChild(stTd);
+
+            body.appendChild(tr);
+        });
+    }
+
+    ["search", "filterStatus", "filterService"].forEach((id) =>
+        $(id).addEventListener(id === "search" ? "input" : "change", render)
+    );
+</script>
+</body>
+</html>

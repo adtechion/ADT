@@ -1,0 +1,37 @@
+const path = require("path");
+const fs = require("fs");
+const { initializeApp, applicationDefault, cert } = require("firebase-admin/app");
+const { getFirestore } = require("firebase-admin/firestore");
+
+function loadCredential() {
+  // Production: secret environment variable
+  if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+    const account = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
+    if (account.private_key) {
+      account.private_key = account.private_key.replace(/\\n/g, "\n");
+    }
+    return cert(account);
+  }
+
+  // Local: key file, resolved relative to the backend folder (not the current directory)
+  const keyPath = path.resolve(
+    __dirname,
+    "..",
+    process.env.GOOGLE_APPLICATION_CREDENTIALS || "ServiceAccountKey.json"
+  );
+  if (fs.existsSync(keyPath)) {
+    return cert(require(keyPath));
+  }
+
+  // Last resort: Google default credentials
+  return applicationDefault();
+}
+
+initializeApp({
+  credential: loadCredential(),
+  projectId: "adtech-3945a",
+});
+
+const db = getFirestore();
+
+module.exports = db;

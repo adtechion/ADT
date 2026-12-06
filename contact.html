@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADT | Contact</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <nav>
+        <a href="index.html">HOME</a>
+        <a href="services.html">SERVICES</a>
+        <a href="projects.html">PROJECTS</a>
+        <a href="contact.html">CONTACT-US</a>
+        <a href="pricing.html">PRICING</a>
+    </nav>
+</header>
+
+<main>
+<section id="contact-us">
+    <div class="section-heading">
+        <p>LET'S CONNECT</p>
+        <h2>Have a Project in Mind?</h2>
+        <p>Tell us about your idea. Let's build something great.</p>
+    </div>
+
+    <div class="contact-container">
+
+        <div class="contact-info">
+            <h3>Get in Touch</h3>
+            <p>Have questions or need a custom solution?</p>
+            <p>Email: adtechion@gmail.com</p>
+            <p>Location: India</p>
+        </div>
+
+        <form id="contactForm" novalidate>
+
+            <label for="name">Your Name</label>
+            <input type="text" id="name" name="name"
+                   placeholder="Enter your name" maxlength="100" required>
+
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email"
+                   placeholder="Enter your email" maxlength="254" required>
+
+            <label for="phone">Phone (optional)</label>
+            <input type="tel" id="phone" name="phone"
+                   placeholder="Enter your phone number" maxlength="20">
+
+            <label for="service">Service</label>
+            <select id="service" name="service" required>
+                <option value="">Select a service</option>
+            </select>
+
+            <label for="plan">Plan</label>
+            <select id="plan" name="plan" disabled required>
+                <option value="">Select a service first</option>
+            </select>
+
+            <label for="message">Your Message</label>
+            <textarea id="message" name="message" rows="5"
+                      placeholder="Tell us about your project..."
+                      maxlength="2000" required></textarea>
+
+            <!-- Honeypot: hidden from real users, bots tend to fill it -->
+            <input type="text" id="website" name="website" tabindex="-1"
+                   autocomplete="off" aria-hidden="true"
+                   style="position:absolute;left:-9999px;">
+
+            <button type="submit" id="submitBtn">Send Message</button>
+            <p id="formStatus" class="form-status" role="status"></p>
+
+        </form>
+
+    </div>
+</section>
+</main>
+
+<footer>
+    <div class="footer-content">
+        <div class="footer-brand">
+            <h2>ADT.</h2>
+            <p>Building digital products for businesses and people.</p>
+        </div>
+        <div class="footer-links">
+            <h3>Quick Links</h3>
+            <a href="index.html">Home</a>
+            <a href="services.html">Services</a>
+            <a href="projects.html">Projects</a>
+            <a href="pricing.html">Pricing</a>
+            <a href="contact.html">Contact Us</a>
+        </div>
+        <div class="footer-contact">
+            <h3>Contact</h3>
+            <p>India</p>
+            <p>adtechion@gmail.com</p>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; <span id="year">2026</span> AD Tech. All Rights Reserved.</p>
+    </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
