@@ -1,0 +1,15 @@
+
+.git/
+.github/
+node_modules/
+.wrangler/
+backend/
+.gitignore
+.assetsignore
+wrangler.jsonc
+package.json
+package-lock.json
+README.md
+.env
+.env.*
+*.md
