@@ -210,7 +210,72 @@ nav a.active {
 }
 
 
+/* =========================
+   PROJECTS PAGE
+========================= */
 
+#projects {
+    min-height: 75vh;
+    background: var(--bg-secondary);
+}
+
+.projects-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+.project-card {
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding-bottom: 25px;
+    transition: 0.3s;
+}
+
+.project-card:hover {
+    transform: translateY(-7px);
+    border-color: var(--primary);
+}
+
+/*.project-image {
+    height: 210px;
+    background:
+        linear-gradient(135deg, rgba(101,133,255,0.3), rgba(161,107,255,0.2)),
+        var(--bg);
+    display: grid;
+    place-items: center;
+}*/
+
+.project-card h3,
+.project-card p,
+.project-card > a {
+    margin-left: 22px;
+    margin-right: 22px;
+}
+
+.project-card h3 {
+    margin-top: 20px;
+    font-family: 'Space Grotesk', sans-serif;
+}
+
+.project-card p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 8px;
+    margin-bottom: 20px;
+}
+
+.project-card > a {
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.project-card > a:hover {
+    color: var(--secondary);
+}
 
 .section-heading {
     text-align: center;
@@ -226,7 +291,7 @@ nav a.active {
     padding: 0 20px;
 }
 
-.project-card {
+/*.project-card {
     background: #fff;
     border-radius: 12px;
     overflow: hidden;
@@ -239,7 +304,7 @@ nav a.active {
 .project-card:hover {
     transform: translateY(-6px);
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.15);
-}
+}*/
 
 /* The image box */
 .project-image {
@@ -258,7 +323,7 @@ nav a.active {
     transition: transform 0.4s ease;
 }
 
-.project-card:hover .project-image img {
+/*.project-card:hover .project-image img {
     transform: scale(1.05);
 }
 
@@ -279,7 +344,7 @@ nav a.active {
     color: #fff;
     text-decoration: none;
     border-radius: 6px;
-}
+}*/
 
 
 /* =========================
@@ -574,59 +639,6 @@ footer {
         margin: 5px;
     }
 }
-.form-status { margin-top: 12px; font-size: 0.95rem; }
-.form-status.success { color: #4ade80; }
-.form-status.error { color: #f87171; }
-
-#contactForm input,
-#contactForm textarea,
-#contactForm select {
-    width: 100%;
-    padding: 14px;
-    border-radius: 7px;
-    border: 1px solid var(--border);
-    background: var(--card);
-    color: var(--text);
-    outline: none;
-    resize: vertical;
-    transition: 0.3s;
-}
-
-#contactForm input:focus,
-#contactForm textarea:focus,
-#contactForm select:focus {
-    border-color: var(--primary);
-}
-
-/* Custom dropdown arrow */
-#contactForm select {
-    appearance: none;
-    -webkit-appearance: none;
-    cursor: pointer;
-    padding-right: 42px;
-    background-image:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%239ba6bd' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 16px center;
-}
-
-#contactForm select option {
-    background: var(--card);
-    color: var(--text);
-}
-
-/* Disabled state (plan select before a service is chosen) */
-#contactForm select:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-/* Gray text while the placeholder option is selected */
-#contactForm select:invalid {
-    color: var(--muted);
-}
-
-
 
 @media (prefers-reduced-motion: reduce) {
     *,
@@ -637,4 +649,3 @@ footer {
         transition-duration: 0.01ms !important;
     }
 }
-
