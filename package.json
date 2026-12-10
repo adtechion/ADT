@@ -1,0 +1,27 @@
+{
+  "name": "adt",
+  "version": "1.0.0",
+  "description": "ADT is a software development initiative focused on building modern websites and mobile applications for commercial purposes. We aim to transform ideas into functional, user-friendly, and visually appealing digital products.",
+  "main": "firebase.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/adtechion/ADT.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/adtechion/ADT/issues"
+  },
+  "homepage": "https://github.com/adtechion/ADT#readme",
+  "dependencies": {
+    "express": "^5.3.0",
+    "jose": "^6.3.1"
+  },
+  "devDependencies": {
+    "wrangler": "^4.172.1"
+  }
+}

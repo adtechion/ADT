@@ -53,3 +53,10 @@ desktop.ini
 # ---------- Temporary files ----------
 *.tmp
 *.bak
+
+.env
+.env.*
+ServiceAccountKey.json
+serviceAccountKey.json
+*service-account*.json
+*ServiceAccount*.json

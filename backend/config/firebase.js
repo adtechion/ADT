@@ -14,11 +14,12 @@ function loadCredential() {
   }
 
   // Local: key file, resolved relative to the backend folder (not the current directory)
-  const keyPath = path.resolve(
-    __dirname,
-    "..",
-    process.env.GOOGLE_APPLICATION_CREDENTIALS || "ServiceAccountKey.json"
-  );
+  const credentialPath = process.env.GOOGLE_APPLICATION_CREDENTIALS;
+
+  const keyPath = credentialPath
+    ? path.resolve(credentialPath)
+    : path.resolve(__dirname, "..", "ServiceAccountKey.json");
+
   if (fs.existsSync(keyPath)) {
     return cert(require(keyPath));
   }
