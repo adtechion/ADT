@@ -1,0 +1,6 @@
+name = "adtech-firebase-worker"
+main = "config/index.js"
+compatibility_date = "2024-11-01"
+
+[vars]
+FIREBASE_PROJECT_ID = "adtech-3945a"
