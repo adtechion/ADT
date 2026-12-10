@@ -3,7 +3,7 @@
 ========================= */
 
 // Change to your deployed HTTPS API URL when you go live
-const API_URL = "http://localhost:3000";
+const API_URL = "";
 
 /* Services and plans. Must match servicePlans in backend/server.js exactly */
 const servicePlans = {
