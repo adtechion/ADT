@@ -1,15 +1,34 @@
 
-.git/
-.github/
+# Backend source must never be published as public assets
+backend/
+
+# Dependencies and Cloudflare development files
 node_modules/
 .wrangler/
-backend/
+.worker/
+
+# Git metadata
+.git/
 .gitignore
-.assetsignore
+.github/
+
+# Secrets and environment files
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+
+# Wrangler and package configuration
 wrangler.jsonc
 package.json
 package-lock.json
+
+# Service-account credentials
+ServiceAccountKey.json
+service-account*.json
+firebase-service-account*.json
+*.pem
+*.key
+
+# Documentation (optional)
 README.md
-.env
-.env.*
-*.md

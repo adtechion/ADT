@@ -1,22 +1,27 @@
-# Secrets (never commit)
-.env
-.env.*
-!.env.example
-serviceAccountKey.json
-*-firebase-adminsdk-*.json
-service-account*.json
-*.pem
-*.key
 
 # Dependencies
 node_modules/
+
+# Environment and credentials
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+ServiceAccountKey.json
+service-account*.json
+firebase-service-account*.json
+*.pem
+*.key
 
 # Logs
 *.log
 npm-debug.log*
 
-# Firebase local files
-.firebase/
-firebase-debug.log*
-firestore-debug.log
-.runtimeconfig.json
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Generated files
+dist/
+build/
