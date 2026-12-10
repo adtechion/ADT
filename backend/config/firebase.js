@@ -5,8 +5,8 @@ const { getFirestore } = require("firebase-admin/firestore");
 
 function loadCredential() {
   // Production: secret environment variable
-  if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
-    const account = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
+  if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
+    const account = JSON.parse(process.env.GOOGLE_APPLICATION_CREDENTIALS);
     if (account.private_key) {
       account.private_key = account.private_key.replace(/\\n/g, "\n");
     }
@@ -18,7 +18,7 @@ function loadCredential() {
 
   const keyPath = credentialPath
     ? path.resolve(credentialPath)
-    : path.resolve(__dirname, "..", "ServiceAccountKey.json");
+    : path.resolve(__dirname, "..", process.env.GOOGLE_APPLICATION_CREDENTIALS);
 
   if (fs.existsSync(keyPath)) {
     return cert(require(keyPath));

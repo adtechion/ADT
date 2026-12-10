@@ -20,7 +20,7 @@ async function getAccessToken(env) {
     }
 
     const account = JSON.parse(
-        env.FIREBASE_SERVICE_ACCOUNT_JSON
+        env.GOOGLE_APPLICATION_CREDENTIALS
     );
 
     if (
