@@ -1,38 +1,31 @@
-const path = require("path");
+require("dotenv").config();
 const fs = require("fs");
+const path = require("path");
 const { initializeApp, applicationDefault, cert } = require("firebase-admin/app");
 const { getFirestore } = require("firebase-admin/firestore");
 
 function loadCredential() {
-  // Production: secret environment variable
-  if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
-    const account = JSON.parse(process.env.GOOGLE_APPLICATION_CREDENTIALS);
-    if (account.private_key) {
-      account.private_key = account.private_key.replace(/\\n/g, "\n");
-    }
+  // Production: full JSON in a secret
+  if (process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON) {
+    const account = JSON.parse(process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON);
+    account.private_key = account.private_key?.replace(/\\n/g, "\n");
     return cert(account);
   }
 
-  // Local: key file, resolved relative to the backend folder (not the current directory)
-  const credentialPath = process.env.GOOGLE_APPLICATION_CREDENTIALS;
-
-  const keyPath = credentialPath
-    ? path.resolve(credentialPath)
-    : path.resolve(__dirname, "..", process.env.GOOGLE_APPLICATION_CREDENTIALS);
-
-  if (fs.existsSync(keyPath)) {
-    return cert(require(keyPath));
+  // Local: path to key file
+  const p = process.env.GOOGLE_APPLICATION_CREDENTIALS;
+  if (p) {
+    const keyPath = path.resolve(p);
+    if (!fs.existsSync(keyPath)) throw new Error(`Key file not found: ${keyPath}`);
+    return cert(JSON.parse(fs.readFileSync(keyPath, "utf8")));
   }
 
-  // Last resort: Google default credentials
   return applicationDefault();
 }
 
 initializeApp({
   credential: loadCredential(),
-  projectId: "adtech-3945a",
+  projectId: process.env.FIREBASE_PROJECT_ID || "adtech-3945a",
 });
 
-const db = getFirestore();
-
-module.exports = db;
+module.exports = getFirestore();
