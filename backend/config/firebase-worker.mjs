@@ -80,7 +80,7 @@ async function getAccessToken(env) {
     const assertion = await new SignJWT({ scope: FIRESTORE_SCOPE })
         .setProtectedHeader({ alg: "RS256", typ: "JWT" })
         .setIssuer(account.client_email)
-        .setSubject(account.client_email)
+        
         .setAudience(GOOGLE_TOKEN_URL)
         .setIssuedAt(now)
         .setExpirationTime(now + 3600)
