@@ -58,6 +58,9 @@ export default {
                     {
                         name: data.name,
                         email: data.email,
+                        phone: data.phone || "",
+                        service: data.service,
+                        plan: data.plan,
                         message: data.message,
                         status: "new",
                         createdAt: new Date()

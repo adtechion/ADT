@@ -63,7 +63,11 @@ async function getAccessToken(env) {
     });
 
     if (!response.ok) {
-        throw new Error("Firebase OAuth authentication failed");
+        const errorDetails = await response.text();
+
+        throw new Error(
+            `Firebase OAuth failed (${response.status}): ${errorDetails}`
+        );
     }
 
     const result = await response.json();
