@@ -4,7 +4,7 @@ import {
     getDocument,
     updateDocument,
     deleteDocument
-} from "./config/firebase-worker.js";
+} from "./config/firebase-worker.mjs";
 
 function jsonResponse(data, status = 200) {
     return Response.json(data, {
